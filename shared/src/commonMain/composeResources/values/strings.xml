@@ -4,18 +4,18 @@
     <string name="app_name">Cartel</string>
 
     <string name="nav_scan">Scanner</string>
-    <string name="nav_search">Rechercher</string>
-    <string name="nav_museums">Musées</string>
+    <string name="nav_search">Chercher</string>
+    <string name="nav_museums">Salles</string>
     <string name="back">Retour</string>
     <string name="close">Fermer</string>
     <string name="cancel">Annuler</string>
 
-    <string name="scan_title">Écoute les cartels</string>
+    <string name="scan_title">Écoute les cartels.</string>
     <string name="scan_subtitle">Sans réseau, dans la langue du cartel.</string>
     <string name="scan_live">Scanner en direct</string>
     <string name="scan_import">Importer une photo</string>
     <string name="scan_language">Langue du cartel</string>
-    <string name="scan_idle">Cadre un cartel pour l'entendre. L'œuvre est retrouvée automatiquement si son musée est téléchargé.</string>
+    <string name="scan_idle">Cadre un cartel pour l'entendre. L'œuvre est retrouvée si sa salle est téléchargée.</string>
     <string name="scan_recognizing">Lecture du cartel…</string>
     <string name="scan_failed_empty">Aucun texte détecté. Rapproche-toi du cartel et évite les reflets.</string>
     <string name="scan_failed_generic">Lecture impossible : %1$s</string>
@@ -46,14 +46,15 @@
     <string name="live_permission">L'accès à l'appareil photo est nécessaire pour scanner en direct. Autorise-le dans les réglages du téléphone, ou importe une photo.</string>
     <string name="live_unsupported">Le scan en direct n'est pas disponible sur cet appareil. Importe une photo du cartel.</string>
 
+    <string name="search_title">Chercher</string>
     <string name="search_placeholder">Titre, artiste ou numéro d'inventaire</string>
     <string name="search_filter_all">Tous</string>
-    <string name="search_hint_title">Cherche dans tes musées</string>
+    <string name="search_hint_title">Que cherches-tu ?</string>
     <string name="search_hint_body">Par exemple « Olympia », « Manet » ou « RF 644 ».</string>
     <string name="search_no_results">Aucun résultat pour « %1$s »</string>
-    <string name="search_no_packs_title">Aucun musée téléchargé</string>
+    <string name="search_no_packs_title">Aucune salle ouverte</string>
     <string name="search_no_packs_body">Télécharge un musée pour chercher ses œuvres, même sans réseau.</string>
-    <string name="search_no_packs_action">Voir les musées</string>
+    <string name="search_no_packs_action">Voir les salles</string>
     <string name="search_clear">Effacer</string>
 
     <string name="artwork_not_found">Œuvre introuvable</string>
@@ -64,7 +65,7 @@
     <string name="player_back">−10 s</string>
     <string name="player_forward">+10 s</string>
     <string name="player_estimated">≈ %1$s</string>
-    <string name="artwork_info">Informations</string>
+    <string name="artwork_info">Notice</string>
     <string name="artwork_provenance">Historique</string>
     <string name="artwork_technical">Description technique</string>
     <string name="artwork_story">Histoire de l'œuvre</string>
@@ -85,8 +86,9 @@
     <string name="info_museum">Musée</string>
     <string name="artwork_source">Source : %1$s. %2$s. Données du %3$s.</string>
 
-    <string name="packs_title">Musées</string>
-    <string name="packs_intro">Télécharge un musée une fois, puis cherche ses œuvres partout, même sans réseau.</string>
+    <string name="packs_room">Salle %1$s</string>
+    <string name="packs_title">Salles</string>
+    <string name="packs_intro">Télécharge une salle une fois, cherche ses œuvres partout, même sans réseau.</string>
     <string name="packs_offline_banner">Serveur injoignable. Les musées déjà téléchargés restent disponibles.</string>
     <string name="packs_loading">Recherche des musées disponibles…</string>
     <string name="packs_download">Télécharger</string>
@@ -104,7 +106,7 @@
     <string name="packs_remove_body">Tu pourras le télécharger de nouveau plus tard.</string>
     <string name="packs_not_listed">Installé, absent du serveur</string>
 
-    <string name="nav_favorites">Favoris</string>
+    <string name="nav_favorites">Carnet</string>
     <string name="nav_settings">Réglages</string>
 
     <string name="scan_bilingual">Cartel bilingue : choisis la langue à écouter</string>
@@ -113,10 +115,10 @@
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
 
-    <string name="favorites_title">Favoris</string>
-    <string name="favorites_subtitle">Tes œuvres et tes cartels, lisibles sans réseau.</string>
-    <string name="favorites_empty_title">Aucun favori</string>
-    <string name="favorites_empty_body">Touche le cœur sur une fiche, ou garde un cartel scanné : tu le retrouveras ici, même sans réseau.</string>
+    <string name="favorites_title">Ton carnet</string>
+    <string name="favorites_subtitle">Œuvres et cartels gardés, lisibles sans réseau.</string>
+    <string name="favorites_empty_title">Carnet vide</string>
+    <string name="favorites_empty_body">Touche le cœur sur une fiche, ou garde un cartel scanné : il sera noté ici, même sans réseau.</string>
     <string name="favorites_cartels">Cartels scannés</string>
     <string name="favorites_share">Exporter en Markdown</string>
     <string name="favorites_export_title">Favoris — Cartel</string>

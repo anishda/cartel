@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import app.audioguide.ui.components.RegisterRow
+import app.audioguide.ui.components.registerNumber
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Share
@@ -100,36 +102,20 @@ fun FavoritesScreen(
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 4.dp),
                 )
             }
-            items(group.items, key = { it.id }) { favorite ->
-                FavoriteRow(favorite, onClick = { onOpenFavorite(favorite.id) })
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            itemsIndexed(group.items, key = { _, it -> it.id }) { index, favorite ->
+                FavoriteRow(registerNumber(index), favorite, onClick = { onOpenFavorite(favorite.id) })
             }
         }
     }
 }
 
 @Composable
-private fun FavoriteRow(favorite: Favorite, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(favorite.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-            favorite.subtitle?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-            favorite.note?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                )
-            }
-        }
-        Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
-    }
+private fun FavoriteRow(number: String, favorite: Favorite, onClick: () -> Unit) {
+    RegisterRow(
+        number = number,
+        title = favorite.title,
+        subtitle = favorite.subtitle,
+        note = favorite.note,
+        onClick = onClick,
+    )
 }

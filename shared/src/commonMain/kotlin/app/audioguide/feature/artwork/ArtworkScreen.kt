@@ -60,6 +60,21 @@ import app.audioguide.resources.stop
 import app.audioguide.domain.PlayerStatus
 import app.audioguide.domain.formatClock
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import app.audioguide.ui.components.Mat
+import app.audioguide.ui.components.accentFor
+import app.audioguide.ui.components.wallTint
+import app.audioguide.ui.theme.InventoryStyle
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -139,7 +154,7 @@ fun ArtworkScreen(
         }
 
         if (artwork != null) {
-            Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceVariant, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface), shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
                 if (state.isPlayerActive) {
                     PlayerBar(state, viewModel)
                 } else {
@@ -166,7 +181,7 @@ private fun ListenButtons(state: ArtworkUiState, viewModel: ArtworkViewModel) {
             playLabel = listOfNotNull(stringResource(Res.string.artwork_listen), state.shortMillis?.let(::formatClock)).joinToString(" · "),
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = { viewModel.speak(full = true) }, enabled = state.voiceReady) {
+        OutlinedButton(onClick = { viewModel.speak(full = true) }, enabled = state.voiceReady, shape = RectangleShape) {
             Text(listOfNotNull(stringResource(Res.string.artwork_listen_full), state.fullMillis?.let(::formatClock)).joinToString(" · "))
         }
     }
@@ -203,13 +218,13 @@ private fun PlayerBar(state: ArtworkUiState, viewModel: ArtworkViewModel) {
         ) {
             TextButton(onClick = { viewModel.skip(-SKIP_MILLIS) }) { Text(stringResource(Res.string.player_back)) }
             if (state.status == PlayerStatus.Playing) {
-                Button(onClick = viewModel::pause) {
+                Button(onClick = viewModel::pause, shape = RectangleShape) {
                     Icon(AppIcons.Pause, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(Res.string.player_pause))
                 }
             } else {
-                Button(onClick = viewModel::resume) {
+                Button(onClick = viewModel::resume, shape = RectangleShape) {
                     Icon(AppIcons.Play, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(Res.string.player_resume))
@@ -227,32 +242,22 @@ private const val SKIP_MILLIS = 10_000L
 
 @Composable
 private fun ArtworkContent(artwork: Artwork, pack: PackInfo?) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        artwork.image?.let { ArtworkPhoto(it) }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            pack?.let { SectionLabel(shortMuseumName(it.museumName)) }
-            Text(artwork.title, style = MaterialTheme.typography.headlineMedium)
-            artwork.artist?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-            artwork.dateText?.let {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOfNotNull(artwork.domain, artwork.denomination).distinct().forEach { Pill(it) }
+    val accent = accentFor(artwork.reference)
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // Le mur, teinté par l'œuvre, et l'image entière sous passe-partout.
+        artwork.image?.let { image ->
+            Box(modifier = Modifier.fillMaxWidth().background(wallTint(accent)).padding(horizontal = 20.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
+                ArtworkPhoto(image)
             }
         }
 
-        artwork.story?.let { StorySection(it, pack?.storyLicense) }
+        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            CartelPlate(artwork, pack, accent)
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionLabel(stringResource(Res.string.artwork_info))
+            artwork.story?.let { StorySection(it, pack?.storyLicense) }
+
+            Column {
+                SectionLabel(stringResource(Res.string.artwork_info), modifier = Modifier.padding(bottom = 4.dp))
                 pack?.let { InfoRow(stringResource(Res.string.info_museum), it.museumName) }
                 artwork.technique?.let { InfoRow(stringResource(Res.string.info_technique), it) }
                 if (artwork.heightCm != null && artwork.widthCm != null) {
@@ -265,32 +270,55 @@ private fun ArtworkContent(artwork: Artwork, pack: PackInfo?) {
                 artwork.location?.let { InfoRow(stringResource(Res.string.info_location), it) }
                 InfoRow(stringResource(Res.string.info_inventory), artwork.inventoryNo)
             }
-        }
 
-        artwork.provenance?.let {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel(stringResource(Res.string.artwork_provenance))
-                Text(it, style = MaterialTheme.typography.bodyLarge)
+            artwork.provenance?.let {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel(stringResource(Res.string.artwork_provenance))
+                    Text(it, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            artwork.description?.let {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel(stringResource(Res.string.artwork_technical))
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            pack?.let {
+                Text(
+                    stringResource(
+                        Res.string.artwork_source,
+                        it.sourceName,
+                        it.license,
+                        (it.sourceUpdatedAt ?: it.builtAt).take(10),
+                    ),
+                    style = InventoryStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        artwork.description?.let {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel(stringResource(Res.string.artwork_technical))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+    }
+}
 
-        pack?.let {
+/** Le cartel : filet à la couleur de l'œuvre, musée et inventaire, titre en serif italique, artiste en capitales. */
+@Composable
+private fun CartelPlate(artwork: Artwork, pack: PackInfo?, accent: Color) {
+    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Box(modifier = Modifier.width(3.dp).fillMaxHeight().background(accent))
+        Column(modifier = Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                stringResource(
-                    Res.string.artwork_source,
-                    it.sourceName,
-                    it.license,
-                    (it.sourceUpdatedAt ?: it.builtAt).take(10),
-                ),
-                style = MaterialTheme.typography.labelSmall,
+                listOfNotNull(pack?.let { shortMuseumName(it.museumName) }, "№ ${artwork.inventoryNo}").joinToString(" · ").uppercase(),
+                style = InventoryStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(artwork.title, style = MaterialTheme.typography.headlineMedium.copy(fontStyle = FontStyle.Italic))
+            artwork.artist?.let {
+                Text(it.uppercase(), style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.6.sp, fontWeight = FontWeight.SemiBold))
+            }
+            val meta = listOfNotNull(artwork.dateText, artwork.denomination ?: artwork.domain).joinToString(" · ")
+            if (meta.isNotEmpty()) {
+                Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -308,23 +336,24 @@ private fun ArtworkPhoto(image: ArtworkImage) {
     SubcomposeAsyncImage(
         model = image.thumbnailUrl(),
         contentDescription = stringResource(Res.string.artwork_image_description),
-        modifier = Modifier.fillMaxWidth(),
         loading = {},
         error = {},
         success = { state ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Image(
-                    painter = state.painter,
-                    contentDescription = stringResource(Res.string.artwork_image_description),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp).clip(RoundedCornerShape(12.dp))
-                        .clickable(onClickLabel = stringResource(Res.string.artwork_image_zoom)) { zoomed = true },
-                )
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Mat(matting = 10.dp) {
+                    Image(
+                        painter = state.painter,
+                        contentDescription = stringResource(Res.string.artwork_image_description),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.heightIn(max = 340.dp)
+                            .clickable(onClickLabel = stringResource(Res.string.artwork_image_zoom)) { zoomed = true },
+                    )
+                }
                 TextButton(onClick = { runCatching { uriHandler.openUri(image.pageUrl) } }) {
                     Text(
                         image.author?.let { stringResource(Res.string.artwork_image_credit, it, image.license) }
                             ?: stringResource(Res.string.artwork_image_credit_anonymous, image.license),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = InventoryStyle.copy(fontSize = 10.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -342,7 +371,7 @@ private fun StorySection(story: ArtworkStory, license: String?) {
         StoryCleaner.forReading(story.text).split('\n').forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
         Text(
             stringResource(Res.string.artwork_story_source, story.articleTitle, license ?: "CC BY-SA 4.0"),
-            style = MaterialTheme.typography.labelSmall,
+            style = InventoryStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (story.articleUrl.isNotBlank()) {

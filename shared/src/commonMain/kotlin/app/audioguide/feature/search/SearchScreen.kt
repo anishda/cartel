@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.fillMaxSize
+import app.audioguide.ui.components.Mat
+import app.audioguide.ui.components.RegisterRow
+import app.audioguide.ui.components.registerNumber
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -51,6 +55,7 @@ import app.audioguide.resources.search_no_packs_body
 import app.audioguide.resources.search_no_packs_title
 import app.audioguide.resources.search_no_results
 import app.audioguide.resources.search_placeholder
+import app.audioguide.resources.search_title
 import app.audioguide.ui.AppIcons
 import app.audioguide.ui.components.EmptyState
 import org.jetbrains.compose.resources.stringResource
@@ -67,6 +72,7 @@ fun SearchScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(Res.string.search_title), style = MaterialTheme.typography.headlineLarge)
             AppTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
@@ -128,13 +134,13 @@ fun SearchScreen(
                 body = stringResource(Res.string.search_hint_body),
             )
             else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(state.results, key = { "${it.museumId}/${it.reference}" }) { artwork ->
+                itemsIndexed(state.results, key = { _, it -> "${it.museumId}/${it.reference}" }) { index, artwork ->
                     ArtworkRow(
+                        number = registerNumber(index),
                         artwork = artwork,
                         museumName = state.museumNames[artwork.museumId].orEmpty(),
                         onClick = { onOpenArtwork(artwork.museumId, artwork.reference) },
                     )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -142,24 +148,15 @@ fun SearchScreen(
 }
 
 @Composable
-private fun ArtworkRow(artwork: Artwork, museumName: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        ArtworkThumbnail(artwork)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(artwork.title, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-            val subtitle = listOfNotNull(artwork.artist, artwork.dateText).joinToString(" · ")
-            if (subtitle.isNotEmpty()) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-            val caption = listOfNotNull(shortMuseumName(museumName).ifEmpty { null }, artwork.domain, artwork.inventoryNo).joinToString(" · ")
-            Text(caption, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
-        }
-        Icon(AppIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
-    }
+private fun ArtworkRow(number: String, artwork: Artwork, museumName: String, onClick: () -> Unit) {
+    RegisterRow(
+        number = number,
+        title = artwork.title,
+        subtitle = listOfNotNull(artwork.artist, artwork.dateText).joinToString(" · ").ifEmpty { null },
+        caption = listOfNotNull(shortMuseumName(museumName).ifEmpty { null }, artwork.inventoryNo).joinToString(" · "),
+        onClick = onClick,
+        thumbnail = { ArtworkThumbnail(artwork) },
+    )
 }
 
 /**
@@ -168,23 +165,22 @@ private fun ArtworkRow(artwork: Artwork, museumName: String, onClick: () -> Unit
  */
 @Composable
 private fun ArtworkThumbnail(artwork: Artwork) {
-    Box(
-        modifier = Modifier.size(THUMBNAIL_SIZE).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(AppIcons.Museum, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(24.dp))
-        artwork.image?.let { image ->
-            AsyncImage(
-                model = image.thumbnailUrl(THUMBNAIL_REQUEST_WIDTH),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
+    // Passe-partout de taille fixe : l'image y reste entière, jamais rognée.
+    Mat(matting = 3.dp, modifier = Modifier.size(THUMBNAIL_SIZE)) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            artwork.image?.let { image ->
+                AsyncImage(
+                    model = image.thumbnailUrl(THUMBNAIL_REQUEST_WIDTH),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
         }
     }
 }
 
-private val THUMBNAIL_SIZE = 64.dp
+private val THUMBNAIL_SIZE = 56.dp
 
 /** Taille de miniature standard de Wikimedia, assez fine pour une vignette de 64 dp en haute densité. */
 private const val THUMBNAIL_REQUEST_WIDTH = 250
