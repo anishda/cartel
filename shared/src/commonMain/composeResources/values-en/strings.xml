@@ -4,7 +4,7 @@
 
     <string name="nav_scan">Scan</string>
     <string name="nav_search">Search</string>
-    <string name="nav_museums">Museums</string>
+    <string name="nav_museums">Galleries</string>
     <string name="back">Back</string>
     <string name="close">Close</string>
     <string name="cancel">Cancel</string>
@@ -45,6 +45,7 @@
     <string name="live_permission">Camera access is needed for live scanning. Allow it in the phone settings, or import a photo.</string>
     <string name="live_unsupported">Live scanning is not available on this device. Import a photo of the label.</string>
 
+    <string name="search_title">Search</string>
     <string name="search_placeholder">Title, artist or inventory number</string>
     <string name="search_filter_all">All</string>
     <string name="search_hint_title">Search your museums</string>
@@ -52,7 +53,7 @@
     <string name="search_no_results">No results for “%1$s”</string>
     <string name="search_no_packs_title">No museum downloaded</string>
     <string name="search_no_packs_body">Download a museum to search its artworks, even offline.</string>
-    <string name="search_no_packs_action">Browse museums</string>
+    <string name="search_no_packs_action">See galleries</string>
     <string name="search_clear">Clear</string>
 
     <string name="artwork_not_found">Artwork not found</string>
@@ -63,7 +64,7 @@
     <string name="player_back">−10 s</string>
     <string name="player_forward">+10 s</string>
     <string name="player_estimated">≈ %1$s</string>
-    <string name="artwork_info">Details</string>
+    <string name="artwork_info">Catalogue entry</string>
     <string name="artwork_provenance">History</string>
     <string name="artwork_technical">Technical description</string>
     <string name="artwork_story">About this work (in French)</string>
@@ -84,7 +85,8 @@
     <string name="info_museum">Museum</string>
     <string name="artwork_source">Source: %1$s. %2$s. Data from %3$s.</string>
 
-    <string name="packs_title">Museums</string>
+    <string name="packs_room">Gallery %1$s</string>
+    <string name="packs_title">Galleries</string>
     <string name="packs_intro">Download a museum once, then search its artworks anywhere, even offline.</string>
     <string name="packs_offline_banner">Server unreachable. Museums you already downloaded stay available.</string>
     <string name="packs_loading">Looking for available museums…</string>
@@ -103,7 +105,7 @@
     <string name="packs_remove_body">You can download it again later.</string>
     <string name="packs_not_listed">Installed, not on the server</string>
 
-    <string name="nav_favorites">Favorites</string>
+    <string name="nav_favorites">Notebook</string>
     <string name="nav_settings">Settings</string>
 
     <string name="scan_bilingual">Bilingual label: choose the language to hear</string>
@@ -112,9 +114,9 @@
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
 
-    <string name="favorites_title">Favorites</string>
+    <string name="favorites_title">Your notebook</string>
     <string name="favorites_subtitle">Your artworks and labels, readable offline.</string>
-    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_title">Empty notebook</string>
     <string name="favorites_empty_body">Tap the heart on an entry, or keep a scanned label: you will find it here, even offline.</string>
     <string name="favorites_cartels">Scanned labels</string>
     <string name="favorites_share">Export as Markdown</string>

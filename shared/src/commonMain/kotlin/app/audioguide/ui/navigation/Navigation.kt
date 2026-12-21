@@ -1,5 +1,8 @@
 package app.audioguide.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -9,6 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,11 +91,15 @@ fun AppNavigation() {
     val current = backStackEntry?.destination
     val topLevel = TopLevel.entries.firstOrNull { current?.hasRoute(it.route::class) == true }
 
+    val lineColor = MaterialTheme.colorScheme.onSurface
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (topLevel != null) {
-                NavigationBar {
+                // Un simple filet au-dessus de la barre, pas de pastille Material.
+                NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp, modifier = Modifier.drawBehind {
+                    drawLine(lineColor, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx())
+                }) {
                     TopLevel.entries.forEach { item ->
                         val label = stringResource(item.label)
                         NavigationBarItem(
@@ -96,6 +107,13 @@ fun AppNavigation() {
                             onClick = { navController.navigateTopLevel(item) },
                             icon = { Icon(item.icon, contentDescription = null) },
                             label = { Text(label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                            ),
                         )
                     }
                 }
@@ -107,6 +125,11 @@ fun AppNavigation() {
             navController = navController,
             startDestination = ScanRoute,
             modifier = if (topLevel != null) Modifier.padding(padding) else Modifier,
+            // Transitions lentes : on passe d'une salle à l'autre, on ne « saute » pas.
+            enterTransition = { fadeIn(tween(350)) },
+            exitTransition = { fadeOut(tween(250)) },
+            popEnterTransition = { fadeIn(tween(350)) },
+            popExitTransition = { fadeOut(tween(250)) },
         ) {
             composable<ScanRoute> {
                 ScanScreen(

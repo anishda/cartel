@@ -57,6 +57,12 @@ import app.audioguide.resources.packs_title
 import app.audioguide.resources.packs_update
 import app.audioguide.ui.AppIcons
 import app.audioguide.ui.components.ScreenHeader
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.RectangleShape
+import app.audioguide.resources.packs_room
+import app.audioguide.ui.components.registerNumber
+import app.audioguide.ui.theme.InventoryStyle
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -68,7 +74,7 @@ fun PacksScreen(viewModel: PacksViewModel = koinViewModel()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         item {
             Row(verticalAlignment = Alignment.Top) {
@@ -103,8 +109,9 @@ fun PacksScreen(viewModel: PacksViewModel = koinViewModel()) {
             }
             is RemoteState.Loaded -> Unit
         }
-        items(state.rows, key = { it.id }) { row ->
+        itemsIndexed(state.rows, key = { _, it -> it.id }) { index, row ->
             PackCard(
+                number = stringResource(Res.string.packs_room, registerNumber(index)),
                 row = row,
                 onDownload = { row.entry?.let(viewModel::download) },
                 onRemove = { pendingRemoval = row },
@@ -136,14 +143,12 @@ fun PacksScreen(viewModel: PacksViewModel = koinViewModel()) {
 }
 
 @Composable
-private fun PackCard(row: PackRow, onDownload: () -> Unit, onRemove: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+private fun PackCard(number: String, row: PackRow, onDownload: () -> Unit, onRemove: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(row.name.replaceFirstChar { it.uppercaseChar() }, style = MaterialTheme.typography.titleLarge)
+                Text(number, style = InventoryStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(row.name.replaceFirstChar { it.uppercaseChar() }, style = MaterialTheme.typography.headlineSmall)
                 val subtitle = when {
                     row.entry != null -> stringResource(
                         Res.string.packs_details, formatCount(row.entry.recordCount), formatFileSize(row.entry.sizeBytes), row.entry.version,
@@ -160,7 +165,7 @@ private fun PackCard(row: PackRow, onDownload: () -> Unit, onRemove: () -> Unit)
 
             when (val operation = row.operation) {
                 is PackOperation.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LinearProgressIndicator(progress = { operation.progress }, modifier = Modifier.fillMaxWidth())
+                    LinearProgressIndicator(progress = { operation.progress }, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.outlineVariant, drawStopIndicator = {})
                     Text(
                         stringResource(Res.string.packs_downloading, "${(operation.progress * 100).toInt()} %"),
                         style = MaterialTheme.typography.bodySmall,
@@ -174,16 +179,16 @@ private fun PackCard(row: PackRow, onDownload: () -> Unit, onRemove: () -> Unit)
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.weight(1f),
                         )
-                        OutlinedButton(onClick = onDownload) { Text(stringResource(Res.string.packs_retry)) }
+                        OutlinedButton(onClick = onDownload, shape = RectangleShape) { Text(stringResource(Res.string.packs_retry)) }
                     } else if (row.installed == null) {
-                        Button(onClick = onDownload) {
+                        Button(onClick = onDownload, shape = RectangleShape) {
                             Icon(AppIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
                             Text(stringResource(Res.string.packs_download))
                         }
                     } else {
                         if (row.updateAvailable) {
-                            Button(onClick = onDownload) { Text(stringResource(Res.string.packs_update)) }
+                            Button(onClick = onDownload, shape = RectangleShape) { Text(stringResource(Res.string.packs_update)) }
                         } else {
                             Icon(AppIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             Text(
@@ -200,6 +205,7 @@ private fun PackCard(row: PackRow, onDownload: () -> Unit, onRemove: () -> Unit)
                 }
             }
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
