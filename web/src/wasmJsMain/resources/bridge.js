@@ -99,7 +99,7 @@ async function download(url) {
 }
 
 export async function createBridge() {
-  const { default: init } = await import('./vendor/sqlite/index.mjs');
+  const { default: init } = await import('./vendor/sqlite/index.js');
   const sqlite3 = await init();
   return {
     openDatabase: bytes => openDatabase(sqlite3, bytes),
