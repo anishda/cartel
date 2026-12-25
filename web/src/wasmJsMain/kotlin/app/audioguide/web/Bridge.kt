@@ -9,7 +9,7 @@ import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 import org.khronos.webgl.Int8Array
 
-/** Fonctions de `bridge.mjs` : SQLite, OCR et stockage du navigateur. */
+/** Fonctions de `bridge.js` : SQLite, OCR et stockage du navigateur. */
 external interface JsBridge : JsAny {
     fun openDatabase(bytes: Int8Array): JsDatabase
     fun recognize(image: Int8Array, left: Double, top: Double, right: Double, bottom: Double, scale: Double): Promise<JsOcrResult>
@@ -61,7 +61,7 @@ private external interface BridgeModule : JsAny {
 
 // `webpackIgnore` : le module est chargé tel quel, avec SQLite et Tesseract à côté de lui.
 private fun importBridge(): Promise<BridgeModule> =
-    js("import(/* webpackIgnore: true */ new URL('./bridge.mjs', document.baseURI).href)")
+    js("import(/* webpackIgnore: true */ new URL('./bridge.js', document.baseURI).href)")
 
 object Bridge {
     lateinit var instance: JsBridge
