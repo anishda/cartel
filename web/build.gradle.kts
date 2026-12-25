@@ -57,6 +57,12 @@ tasks.register<Sync>("site") {
         include("*.mjs", "*.js", "sqlite3.wasm")
         exclude("node.mjs")
         into("vendor/sqlite")
+        // Beaucoup de serveurs (nginx sur Debian) ne connaissent pas `.mjs` et le navigateur refuserait ces modules.
+        filesMatching(listOf("**/*.mjs", "**/*.js")) {
+            name = name.replace(".mjs", ".js")
+            filteringCharset = "UTF-8"
+            filter { line -> line.replace(".mjs", ".js") }
+        }
     }
     from(modules.map { it.dir("tesseract.js/dist") }) {
         include("tesseract.esm.min.js", "worker.min.js")
