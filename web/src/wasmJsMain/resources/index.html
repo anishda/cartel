@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ECE6DA">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171614">
+  <title>Cartel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <style>
+    :root { color-scheme: light dark; --bg: #ECE6DA; --card: #FBF8F1; --ink: #1F1C17; --muted: #6D655A; --line: #CFC6B6; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #171614; --card: #2B2924; --ink: #E9E4D8; --muted: #9B9486; --line: #45413A; } }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 42rem; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(6rem + env(safe-area-inset-bottom)); background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+    h1, h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; line-height: 1.2; }
+    h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+    button, .file { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    #packs button { margin-left: auto; }
+    #results button { width: 100%; }
+    input[type=search] { width: 100%; min-height: 48px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: inherit; font: inherit; }
+    input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    input[type=file]:focus-visible + .file { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .file { display: inline-flex; align-items: center; }
+    .muted { color: var(--muted); }
+    img, video { display: block; width: 100%; margin: .5rem 0; border-radius: .5rem; }
+    a { overflow-wrap: anywhere; }
+    #player { position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Cartel</h1>
+  <p id="status" role="status">Chargement…</p>
+
+  <h3>Scanner un cartel</h3>
+  <div class="actions">
+    <button id="camera">Ouvrir la caméra</button>
+    <input id="photo" type="file" accept="image/*"><label class="file" for="photo">Choisir une photo</label>
+  </div>
+  <video id="video" playsinline muted hidden></video>
+  <button id="capture" hidden>Lire ce cartel</button>
+
+  <h3><label for="query">Rechercher une œuvre</label></h3>
+  <input id="query" type="search" placeholder="Titre, artiste ou inventaire" autocomplete="off">
+  <ul id="results"></ul>
+
+  <article id="sheet"></article>
+
+  <h3>Musées</h3>
+  <ul id="packs"></ul>
+
+  <div id="player" hidden><button id="play">Écouter</button><span id="voice" class="muted"></span></div>
+
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+  <script src="cartel.js"></script>
+</body>
+</html>
